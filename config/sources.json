@@ -1,6 +1,6 @@
 {
   "timeout_seconds": 20,
-  "max_streams_per_channel": 6,
+  "max_streams_per_channel": 1,
   "epg_url": "https://live.fanmingming.com/e.xml",
   "logo_base_url": "https://live.fanmingming.com/tv/{name}.png",
   "sources": [
