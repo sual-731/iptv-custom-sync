@@ -1,0 +1,278 @@
+{
+  "groups": [
+    {
+      "name": "央视频道",
+      "channels": [
+        {
+          "name": "CCTV1",
+          "tvg_name": "CCTV1",
+          "logo": "https://live.fanmingming.com/tv/CCTV1.png",
+          "aliases": [
+            "CCTV1",
+            "CCTV-1",
+            "CCTV1综合",
+            "CCTV-1综合",
+            "中央1台",
+            "央视一套",
+            "中央电视台综合频道"
+          ]
+        },
+        {
+          "name": "CCTV2",
+          "tvg_name": "CCTV2",
+          "logo": "https://live.fanmingming.com/tv/CCTV2.png",
+          "aliases": [
+            "CCTV2",
+            "CCTV-2",
+            "CCTV2财经",
+            "CCTV-2财经",
+            "中央2台",
+            "央视二套"
+          ]
+        },
+        {
+          "name": "CCTV3",
+          "tvg_name": "CCTV3",
+          "logo": "https://live.fanmingming.com/tv/CCTV3.png",
+          "aliases": [
+            "CCTV3",
+            "CCTV-3",
+            "CCTV3综艺",
+            "CCTV-3综艺",
+            "中央3台",
+            "央视三套"
+          ]
+        },
+        {
+          "name": "CCTV4",
+          "tvg_name": "CCTV4",
+          "logo": "https://live.fanmingming.com/tv/CCTV4.png",
+          "aliases": [
+            "CCTV4",
+            "CCTV-4",
+            "CCTV4中文国际",
+            "CCTV-4中文国际",
+            "CCTV4亚洲",
+            "CCTV-4亚洲",
+            "中央4台",
+            "央视四套"
+          ]
+        },
+        {
+          "name": "CCTV5",
+          "tvg_name": "CCTV5",
+          "logo": "https://live.fanmingming.com/tv/CCTV5.png",
+          "aliases": [
+            "CCTV5",
+            "CCTV-5",
+            "CCTV5体育",
+            "CCTV-5体育",
+            "中央5台",
+            "央视五套"
+          ]
+        },
+        {
+          "name": "CCTV6",
+          "tvg_name": "CCTV6",
+          "logo": "https://live.fanmingming.com/tv/CCTV6.png",
+          "aliases": [
+            "CCTV6",
+            "CCTV-6",
+            "CCTV6电影",
+            "CCTV-6电影",
+            "中央6台",
+            "央视六套"
+          ]
+        },
+        {
+          "name": "CCTV13",
+          "tvg_name": "CCTV13",
+          "logo": "https://live.fanmingming.com/tv/CCTV13.png",
+          "aliases": [
+            "CCTV13",
+            "CCTV-13",
+            "CCTV13新闻",
+            "CCTV-13新闻",
+            "中央13台",
+            "央视十三套",
+            "央视新闻"
+          ]
+        },
+        {
+          "name": "CCTV15",
+          "tvg_name": "CCTV15",
+          "logo": "https://live.fanmingming.com/tv/CCTV15.png",
+          "aliases": [
+            "CCTV15",
+            "CCTV-15",
+            "CCTV15音乐",
+            "CCTV-15音乐",
+            "中央15台",
+            "央视十五套"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "卫视频道",
+      "channels": [
+        {
+          "name": "北京卫视",
+          "tvg_name": "北京卫视",
+          "logo": "https://live.fanmingming.com/tv/北京卫视.png",
+          "aliases": [
+            "北京卫视",
+            "BTV北京卫视"
+          ]
+        },
+        {
+          "name": "东方卫视",
+          "tvg_name": "东方卫视",
+          "logo": "https://live.fanmingming.com/tv/东方卫视.png",
+          "aliases": [
+            "东方卫视",
+            "上海东方卫视"
+          ]
+        },
+        {
+          "name": "东南卫视",
+          "tvg_name": "东南卫视",
+          "logo": "https://live.fanmingming.com/tv/东南卫视.png",
+          "aliases": [
+            "东南卫视",
+            "福建东南卫视"
+          ]
+        },
+        {
+          "name": "甘肃卫视",
+          "tvg_name": "甘肃卫视",
+          "logo": "https://live.fanmingming.com/tv/甘肃卫视.png",
+          "aliases": [
+            "甘肃卫视"
+          ]
+        },
+        {
+          "name": "广东卫视",
+          "tvg_name": "广东卫视",
+          "logo": "https://live.fanmingming.com/tv/广东卫视.png",
+          "aliases": [
+            "广东卫视"
+          ]
+        },
+        {
+          "name": "广西卫视",
+          "tvg_name": "广西卫视",
+          "logo": "https://live.fanmingming.com/tv/广西卫视.png",
+          "aliases": [
+            "广西卫视"
+          ]
+        },
+        {
+          "name": "贵州卫视",
+          "tvg_name": "贵州卫视",
+          "logo": "https://live.fanmingming.com/tv/贵州卫视.png",
+          "aliases": [
+            "贵州卫视"
+          ]
+        },
+        {
+          "name": "海南卫视",
+          "tvg_name": "海南卫视",
+          "logo": "https://live.fanmingming.com/tv/海南卫视.png",
+          "aliases": [
+            "海南卫视",
+            "旅游卫视"
+          ]
+        },
+        {
+          "name": "河北卫视",
+          "tvg_name": "河北卫视",
+          "logo": "https://live.fanmingming.com/tv/河北卫视.png",
+          "aliases": [
+            "河北卫视"
+          ]
+        },
+        {
+          "name": "湖北卫视",
+          "tvg_name": "湖北卫视",
+          "logo": "https://live.fanmingming.com/tv/湖北卫视.png",
+          "aliases": [
+            "湖北卫视"
+          ]
+        },
+        {
+          "name": "湖南卫视",
+          "tvg_name": "湖南卫视",
+          "logo": "https://live.fanmingming.com/tv/湖南卫视.png",
+          "aliases": [
+            "湖南卫视"
+          ]
+        },
+        {
+          "name": "吉林卫视",
+          "tvg_name": "吉林卫视",
+          "logo": "https://live.fanmingming.com/tv/吉林卫视.png",
+          "aliases": [
+            "吉林卫视"
+          ]
+        },
+        {
+          "name": "江西卫视",
+          "tvg_name": "江西卫视",
+          "logo": "https://live.fanmingming.com/tv/江西卫视.png",
+          "aliases": [
+            "江西卫视"
+          ]
+        },
+        {
+          "name": "宁夏卫视",
+          "tvg_name": "宁夏卫视",
+          "logo": "https://live.fanmingming.com/tv/宁夏卫视.png",
+          "aliases": [
+            "宁夏卫视"
+          ]
+        },
+        {
+          "name": "四川卫视",
+          "tvg_name": "四川卫视",
+          "logo": "https://live.fanmingming.com/tv/四川卫视.png",
+          "aliases": [
+            "四川卫视"
+          ]
+        },
+        {
+          "name": "深圳卫视",
+          "tvg_name": "深圳卫视",
+          "logo": "https://live.fanmingming.com/tv/深圳卫视.png",
+          "aliases": [
+            "深圳卫视"
+          ]
+        },
+        {
+          "name": "云南卫视",
+          "tvg_name": "云南卫视",
+          "logo": "https://live.fanmingming.com/tv/云南卫视.png",
+          "aliases": [
+            "云南卫视"
+          ]
+        },
+        {
+          "name": "浙江卫视",
+          "tvg_name": "浙江卫视",
+          "logo": "https://live.fanmingming.com/tv/浙江卫视.png",
+          "aliases": [
+            "浙江卫视"
+          ]
+        },
+        {
+          "name": "黑龙江卫视",
+          "tvg_name": "黑龙江卫视",
+          "logo": "https://live.fanmingming.com/tv/黑龙江卫视.png",
+          "aliases": [
+            "黑龙江卫视"
+          ]
+        }
+      ]
+    }
+  ]
+}
