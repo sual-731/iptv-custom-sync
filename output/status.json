@@ -1,0 +1,293 @@
+{
+  "updated_at_beijing": "2026-12-11 17:01:26 (UTC+8)",
+  "content_hash": "f1ca62fa2d0f97adca70292981ed70f8ee2f7f269e1653ac9a74b3947948dc54",
+  "configured_channel_count": 27,
+  "matched_channel_count": 27,
+  "missing_channels": [],
+  "total_streams": 274,
+  "ipv4_streams": 162,
+  "ipv6_streams": 112,
+  "channels": [
+    {
+      "group": "央视频道",
+      "name": "CCTV1",
+      "ipv4_count": 6,
+      "ipv6_count": 6,
+      "total_count": 12,
+      "present": true
+    },
+    {
+      "group": "央视频道",
+      "name": "CCTV2",
+      "ipv4_count": 6,
+      "ipv6_count": 5,
+      "total_count": 11,
+      "present": true
+    },
+    {
+      "group": "央视频道",
+      "name": "CCTV3",
+      "ipv4_count": 6,
+      "ipv6_count": 5,
+      "total_count": 11,
+      "present": true
+    },
+    {
+      "group": "央视频道",
+      "name": "CCTV4",
+      "ipv4_count": 6,
+      "ipv6_count": 4,
+      "total_count": 10,
+      "present": true
+    },
+    {
+      "group": "央视频道",
+      "name": "CCTV5",
+      "ipv4_count": 6,
+      "ipv6_count": 6,
+      "total_count": 12,
+      "present": true
+    },
+    {
+      "group": "央视频道",
+      "name": "CCTV6",
+      "ipv4_count": 6,
+      "ipv6_count": 6,
+      "total_count": 12,
+      "present": true
+    },
+    {
+      "group": "央视频道",
+      "name": "CCTV13",
+      "ipv4_count": 6,
+      "ipv6_count": 5,
+      "total_count": 11,
+      "present": true
+    },
+    {
+      "group": "央视频道",
+      "name": "CCTV15",
+      "ipv4_count": 6,
+      "ipv6_count": 6,
+      "total_count": 12,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "北京卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 3,
+      "total_count": 9,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "东方卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 5,
+      "total_count": 11,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "东南卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 4,
+      "total_count": 10,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "甘肃卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 2,
+      "total_count": 8,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "广东卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 2,
+      "total_count": 8,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "广西卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 5,
+      "total_count": 11,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "贵州卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 2,
+      "total_count": 8,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "海南卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 2,
+      "total_count": 8,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "河北卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 6,
+      "total_count": 12,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "湖北卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 3,
+      "total_count": 9,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "湖南卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 4,
+      "total_count": 10,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "吉林卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 3,
+      "total_count": 9,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "江西卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 3,
+      "total_count": 9,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "宁夏卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 2,
+      "total_count": 8,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "四川卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 3,
+      "total_count": 9,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "深圳卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 6,
+      "total_count": 12,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "云南卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 3,
+      "total_count": 9,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "浙江卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 6,
+      "total_count": 12,
+      "present": true
+    },
+    {
+      "group": "卫视频道",
+      "name": "黑龙江卫视",
+      "ipv4_count": 6,
+      "ipv6_count": 5,
+      "total_count": 11,
+      "present": true
+    }
+  ],
+  "sources": [
+    {
+      "name": "Guovin IPv4",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u",
+      "ip_version": "ipv4",
+      "ok": true,
+      "raw_entries": 473,
+      "matched_entries": 123,
+      "error": ""
+    },
+    {
+      "name": "vbskycn IPv4",
+      "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u",
+      "ip_version": "ipv4",
+      "ok": true,
+      "raw_entries": 358,
+      "matched_entries": 8,
+      "error": ""
+    },
+    {
+      "name": "suxuang myIPTV IPv4",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u",
+      "ip_version": "ipv4",
+      "ok": true,
+      "raw_entries": 1226,
+      "matched_entries": 138,
+      "error": ""
+    },
+    {
+      "name": "Guovin IPv6",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv6/result.m3u",
+      "ip_version": "ipv6",
+      "ok": true,
+      "raw_entries": 1303,
+      "matched_entries": 104,
+      "error": ""
+    },
+    {
+      "name": "vbskycn IPv6",
+      "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv6.m3u",
+      "ip_version": "ipv6",
+      "ok": true,
+      "raw_entries": 1,
+      "matched_entries": 0,
+      "error": ""
+    },
+    {
+      "name": "fanmingming IPv6",
+      "url": "https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/ipv6.m3u",
+      "ip_version": "ipv6",
+      "ok": true,
+      "raw_entries": 82,
+      "matched_entries": 9,
+      "error": ""
+    },
+    {
+      "name": "YueChan Dual-Stack",
+      "url": "https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u",
+      "ip_version": "auto",
+      "ok": true,
+      "raw_entries": 96,
+      "matched_entries": 25,
+      "error": ""
+    }
+  ]
+}

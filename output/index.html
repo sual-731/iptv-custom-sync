@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPTV 定制直播源订阅中心</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --miss: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 48px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    .sub { color: var(--muted); margin-bottom: 24px; font-size: 0.95rem; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-label { color: var(--muted); font-size: 0.85rem; }
+    .stat-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    .link-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .link-row:last-child { border-bottom: none; }
+    .link-tag {
+      min-width: 140px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .link-url {
+      flex: 1;
+      min-width: 220px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    button.copy-btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.copy-btn:hover { opacity: 0.9; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); }
+    .badge-miss { background: rgba(245, 158, 11, 0.15); color: var(--miss); }
+    ol { margin: 8px 0 0; padding-left: 20px; color: #e2e8f0; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>IPTV 定制直播源订阅中心</h1>
+    <div class="sub">每 6 小时自动同步上游并严格筛选指定频道 · 仅在目标频道变动时更新 · 指纹 f1ca62fa2d0f</div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">上次同步时间（北京时间）</div>
+        <div class="stat-val" style="font-size:1.05rem;">2026-12-11 17:01:26 (UTC+8)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">已匹配频道</div>
+        <div class="stat-val">27 / 27</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">IPv4 线路数</div>
+        <div class="stat-val">162</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">IPv6 线路数</div>
+        <div class="stat-val">112</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>固定订阅地址（小米电视只需填写一次）</h2>
+      <div id="links"></div>
+    </div>
+
+    <div class="card">
+      <h2>小米电视使用说明</h2>
+      <ol>
+        <li>如果家里宽带已开启 IPv6，优先复制 <strong>IPv6 直播源 (M3U)</strong>；若仅支持 IPv4，请使用 <strong>IPv4 直播源 (M3U)</strong>。</li>
+        <li>在小米电视安装播放器（推荐：<strong>影视仓 / OK影视 / TVBox / 酷9 / DIYP影音 / TiviMate</strong>）。</li>
+        <li>在播放器“直播源/播放列表设置”中填入上方固定地址（建议开启“启动时自动更新”或“每 6 小时刷新”），以后无需 U 盘拷贝、无需重输地址。</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>目标频道状态（共 27 个）</h2>
+      <table>
+        <thead><tr><th>分组</th><th>频道</th><th>状态</th></tr></thead>
+        <tbody><tr><td>央视频道</td><td><strong>CCTV1</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:6)</span></td></tr><tr><td>央视频道</td><td><strong>CCTV2</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:5)</span></td></tr><tr><td>央视频道</td><td><strong>CCTV3</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:5)</span></td></tr><tr><td>央视频道</td><td><strong>CCTV4</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:4)</span></td></tr><tr><td>央视频道</td><td><strong>CCTV5</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:6)</span></td></tr><tr><td>央视频道</td><td><strong>CCTV6</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:6)</span></td></tr><tr><td>央视频道</td><td><strong>CCTV13</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:5)</span></td></tr><tr><td>央视频道</td><td><strong>CCTV15</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:6)</span></td></tr><tr><td>卫视频道</td><td><strong>北京卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:3)</span></td></tr><tr><td>卫视频道</td><td><strong>东方卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:5)</span></td></tr><tr><td>卫视频道</td><td><strong>东南卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:4)</span></td></tr><tr><td>卫视频道</td><td><strong>甘肃卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:2)</span></td></tr><tr><td>卫视频道</td><td><strong>广东卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:2)</span></td></tr><tr><td>卫视频道</td><td><strong>广西卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:5)</span></td></tr><tr><td>卫视频道</td><td><strong>贵州卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:2)</span></td></tr><tr><td>卫视频道</td><td><strong>海南卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:2)</span></td></tr><tr><td>卫视频道</td><td><strong>河北卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:6)</span></td></tr><tr><td>卫视频道</td><td><strong>湖北卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:3)</span></td></tr><tr><td>卫视频道</td><td><strong>湖南卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:4)</span></td></tr><tr><td>卫视频道</td><td><strong>吉林卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:3)</span></td></tr><tr><td>卫视频道</td><td><strong>江西卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:3)</span></td></tr><tr><td>卫视频道</td><td><strong>宁夏卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:2)</span></td></tr><tr><td>卫视频道</td><td><strong>四川卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:3)</span></td></tr><tr><td>卫视频道</td><td><strong>深圳卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:6)</span></td></tr><tr><td>卫视频道</td><td><strong>云南卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:3)</span></td></tr><tr><td>卫视频道</td><td><strong>浙江卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:6)</span></td></tr><tr><td>卫视频道</td><td><strong>黑龙江卫视</strong></td><td><span class="badge badge-ok">可用 (v4:6 / v6:5)</span></td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>上游源抓取详情</h2>
+      <table>
+        <thead><tr><th>源名称</th><th>类型</th><th>抓取结果</th></tr></thead>
+        <tbody><tr><td>Guovin IPv4</td><td>IPV4</td><td><span class="badge badge-ok">正常 · 命中 123/473</span></td></tr><tr><td>vbskycn IPv4</td><td>IPV4</td><td><span class="badge badge-ok">正常 · 命中 8/358</span></td></tr><tr><td>suxuang myIPTV IPv4</td><td>IPV4</td><td><span class="badge badge-ok">正常 · 命中 138/1226</span></td></tr><tr><td>Guovin IPv6</td><td>IPV6</td><td><span class="badge badge-ok">正常 · 命中 104/1303</span></td></tr><tr><td>vbskycn IPv6</td><td>IPV6</td><td><span class="badge badge-ok">正常 · 命中 0/1</span></td></tr><tr><td>fanmingming IPv6</td><td>IPV6</td><td><span class="badge badge-ok">正常 · 命中 9/82</span></td></tr><tr><td>YueChan Dual-Stack</td><td>AUTO</td><td><span class="badge badge-ok">正常 · 命中 25/96</span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const base = window.location.href.split("#")[0].split("?")[0].replace(/index\.html$/, "");
+      const prefix = base.endsWith("/") ? base : base + "/";
+      const items = [
+        { label: "IPv4 直播源 (M3U)", file: "ipv4.m3u" },
+        { label: "IPv6 直播源 (M3U)", file: "ipv6.m3u" }
+      ];
+      const container = document.getElementById("links");
+      items.forEach(item => {
+        const url = prefix + item.file;
+        const row = document.createElement("div");
+        row.className = "link-row";
+        row.innerHTML =
+          `<div class="link-tag">${item.label}</div>` +
+          `<div class="link-url">${url}</div>` +
+          `<button class="copy-btn" type="button">复制地址</button>`;
+        const btn = row.querySelector("button");
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(url);
+            btn.textContent = "已复制";
+            setTimeout(() => (btn.textContent = "复制地址"), 1500);
+          } catch (e) {
+            window.prompt("请手动复制订阅地址：", url);
+          }
+        });
+        container.appendChild(row);
+      });
+    })();
+  </script>
+</body>
+</html>
