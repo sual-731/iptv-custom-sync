@@ -1,6 +1,6 @@
 {
-  "updated_at_beijing": "2026-12-22 17:00:52 (UTC+8)",
-  "content_hash": "329a0e2d468481d5fda58f7d838b4984bed89a634e8b2de58705a9312a13e4b4",
+  "updated_at_beijing": "2026-12-22 17:02:20 (UTC+8)",
+  "content_hash": "40332593a67824e1770318b711185d684ca799966cf1d4c4582f35156e3bd693",
   "configured_channel_count": 27,
   "matched_channel_count": 27,
   "missing_channels": [],
@@ -267,8 +267,8 @@
       "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u",
       "ip_version": "ipv4",
       "ok": true,
-      "raw_entries": 1226,
-      "matched_entries": 139,
+      "raw_entries": 1190,
+      "matched_entries": 120,
       "error": ""
     },
     {
@@ -285,8 +285,8 @@
       "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv6/result.m3u",
       "ip_version": "ipv6",
       "ok": true,
-      "raw_entries": 1303,
-      "matched_entries": 85,
+      "raw_entries": 1267,
+      "matched_entries": 67,
       "error": ""
     }
   ]
