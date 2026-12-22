@@ -53,6 +53,9 @@ jobs:
             git add output/
             git commit -m "chore: update filtered IPTV playlists"
             git push
+            curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/output/ipv4.m3u" || true
+            curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/output/ipv6.m3u" || true
+            curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/output/status.json" || true
           else
             echo "No output changes to commit."
           fi
