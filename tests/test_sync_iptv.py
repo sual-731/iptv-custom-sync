@@ -185,6 +185,56 @@ CCTV1,http://1.2.3.4/a.m3u8#https://example.com/b.m3u8
             "ipv6",
         )
 
+    def test_blocks_edu_cn_and_multicast_streams(self) -> None:
+        sample = """#EXTM3U
+#EXTINF:-1,CCTV1
+http://iptv.huuc.edu.cn/hls/cctv1hd.m3u8
+#EXTINF:-1,CCTV2
+http://ivi.bupt.edu.cn/hls/cctv2hd.m3u8
+#EXTINF:-1,CCTV3
+rtp://239.3.1.129:8008
+#EXTINF:-1,CCTV4
+http://239.3.1.130:8008/live.m3u8
+#EXTINF:-1,CCTV5
+http://[2409:8087:1e03:21::2]:6060/live/cctv5.m3u8
+"""
+        entries = sync_iptv.parse_playlist(sample)
+        self.assertEqual(
+            entries,
+            [("CCTV5", "", "http://[2409:8087:1e03:21::2]:6060/live/cctv5.m3u8")],
+        )
+
+    def test_stream_priority_prefers_http_and_ipv6_literals(self) -> None:
+        matcher = sync_iptv.ChannelMatcher.from_file(REPO_ROOT / "config" / "channels.json")
+        buckets = {
+            "CCTV1": {
+                "ipv4": [
+                    "https://example.com/cctv1.m3u8",
+                    "http://112.27.235.94:8000/hls/1/index.m3u8",
+                ],
+                "ipv6": [
+                    "https://zby.130519.xyz/PLTV/11/224/3221225673/index.m3u8",
+                    "http://[2409:8087:1e03:21::2]:6060/cms001/index.m3u8",
+                ],
+            }
+        }
+        result = sync_iptv.build_playlists(
+            matcher=matcher,
+            buckets=buckets,
+            epg_url="https://live.fanmingming.com/e.xml",
+            max_streams_per_channel=1,
+        )
+        self.assertIn(
+            "http://112.27.235.94:8000/hls/1/index.m3u8",
+            result.playlist_files["ipv4.m3u"],
+        )
+        self.assertNotIn("https://example.com/cctv1.m3u8", result.playlist_files["ipv4.m3u"])
+        self.assertIn(
+            "http://[2409:8087:1e03:21::2]:6060/cms001/index.m3u8",
+            result.playlist_files["ipv6.m3u"],
+        )
+        self.assertNotIn("https://zby.130519.xyz", result.playlist_files["ipv6.m3u"])
+
 
 class TestSyncWorkflowAndChangeDetection(unittest.TestCase):
     """Verify missing channel omission, target-only change detection, and empty-fetch guard."""
