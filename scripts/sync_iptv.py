@@ -26,7 +26,7 @@ from pathlib import Path
 
 LOGGER = logging.getLogger("sync_iptv")
 
-SUPPORTED_SCHEMES = ("http://", "https://", "rtmp://", "rtsp://", "rtp://")
+SUPPORTED_SCHEMES = ("http://", "https://", "rtmp://", "rtsp://")
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
@@ -200,9 +200,55 @@ def parse_playlist(text: str) -> list[tuple[str, str, str]]:
     return entries
 
 
+def _parse_host_ip(url: str) -> tuple[str, ipaddress.IPv4Address | ipaddress.IPv6Address | None]:
+    """Extract lowercase hostname and optional parsed IP literal from a stream URL."""
+    try:
+        parsed = urllib.parse.urlsplit(url.strip())
+        host = (parsed.hostname or "").strip().lower()
+    except ValueError:
+        return "", None
+    if not host:
+        return "", None
+    host_no_zone = host.split("%", 1)[0]
+    try:
+        return host, ipaddress.ip_address(host_no_zone)
+    except ValueError:
+        return host, None
+
+
+def _is_blocked_stream_url(url: str) -> bool:
+    """Reject campus-only (*.edu.cn) and non-routable multicast/loopback/link-local streams."""
+    host, ip_obj = _parse_host_ip(url)
+    if host and (host == "edu.cn" or host.endswith(".edu.cn")):
+        return True
+    if ip_obj is not None and (
+        ip_obj.is_multicast or ip_obj.is_loopback or ip_obj.is_link_local
+    ):
+        return True
+    return False
+
+
 def _is_supported_stream_url(url: str) -> bool:
     lower = url.strip().lower()
-    return any(lower.startswith(scheme) for scheme in SUPPORTED_SCHEMES)
+    if not any(lower.startswith(scheme) for scheme in SUPPORTED_SCHEMES):
+        return False
+    return not _is_blocked_stream_url(url)
+
+
+def _stream_priority_key(url: str, ip_ver: str) -> int:
+    """Prefer plain HTTP and native IPv6 literals for broad TV & Android 6 compatibility."""
+    is_http = url.strip().lower().startswith("http://")
+    _, ip_obj = _parse_host_ip(url)
+    is_v6_literal = ip_obj is not None and ip_obj.version == 6
+    if ip_ver == "ipv6":
+        if is_v6_literal and is_http:
+            return 0
+        if is_http:
+            return 1
+        if is_v6_literal:
+            return 2
+        return 3
+    return 0 if is_http else 1
 
 
 class ChannelMatcher:
@@ -330,8 +376,14 @@ def build_playlists(
     for group_name, channels in matcher.groups:
         for ch in channels:
             ch_bucket = buckets.get(ch.name, {})
-            v4_urls = ch_bucket.get("ipv4", [])[:max_streams_per_channel]
-            v6_urls = ch_bucket.get("ipv6", [])[:max_streams_per_channel]
+            v4_urls = sorted(
+                ch_bucket.get("ipv4", []),
+                key=lambda u: _stream_priority_key(u, "ipv4"),
+            )[:max_streams_per_channel]
+            v6_urls = sorted(
+                ch_bucket.get("ipv6", []),
+                key=lambda u: _stream_priority_key(u, "ipv6"),
+            )[:max_streams_per_channel]
             total_count = len(v4_urls) + len(v6_urls)
 
             if total_count == 0:
