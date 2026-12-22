@@ -5,33 +5,21 @@
   "logo_base_url": "https://live.fanmingming.com/tv/{name}.png",
   "sources": [
     {
-      "name": "Guovin IPv4",
-      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u",
+      "name": "zbds IPv4",
+      "url": "https://live.zbds.top/tv/iptv4.m3u",
       "ip_version": "ipv4",
       "enabled": true
     },
     {
-      "name": "vbskycn IPv4",
-      "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u",
-      "ip_version": "ipv4",
+      "name": "BigBigGrandG Gather",
+      "url": "https://raw.githubusercontent.com/BigBigGrandG/IPTV-URL/release/Gather.m3u",
+      "ip_version": "auto",
       "enabled": true
     },
     {
-      "name": "suxuang myIPTV IPv4",
-      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u",
-      "ip_version": "ipv4",
-      "enabled": true
-    },
-    {
-      "name": "Guovin IPv6",
-      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv6/result.m3u",
-      "ip_version": "ipv6",
-      "enabled": true
-    },
-    {
-      "name": "vbskycn IPv6",
-      "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv6.m3u",
-      "ip_version": "ipv6",
+      "name": "suxuang myIPTV Dual",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv6.m3u",
+      "ip_version": "auto",
       "enabled": true
     },
     {
@@ -41,9 +29,21 @@
       "enabled": true
     },
     {
-      "name": "YueChan Dual-Stack",
-      "url": "https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u",
-      "ip_version": "auto",
+      "name": "suxuang myIPTV IPv4",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u",
+      "ip_version": "ipv4",
+      "enabled": true
+    },
+    {
+      "name": "Guovin IPv4 Fallback",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u",
+      "ip_version": "ipv4",
+      "enabled": true
+    },
+    {
+      "name": "Guovin IPv6 Fallback",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv6/result.m3u",
+      "ip_version": "ipv6",
       "enabled": true
     }
   ]
