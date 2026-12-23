@@ -1,12 +1,13 @@
 {
-  "updated_at_beijing": "2026-12-23 11:24:40 (UTC+8)",
-  "content_hash": "f6212094f7622be5b363fa5a67fad9e5bb5a7a8cf0bfb4113197f5a28cfdba94",
+  "updated_at_beijing": "2026-12-23 11:27:06 (UTC+8)",
+  "content_hash": "c97445784f4d38e64b2b8e3beec55fd4cc567c791e641fdaa326bf85a0be1f1c",
   "configured_channel_count": 27,
   "matched_channel_count": 27,
   "missing_channels": [],
   "total_streams": 54,
   "ipv4_streams": 27,
   "ipv6_streams": 27,
+  "ipv4_verified_channels": 27,
   "channels": [
     {
       "group": "央视频道",
