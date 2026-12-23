@@ -17,6 +17,7 @@ import json
 import logging
 import re
 import sys
+import time
 import unicodedata
 import urllib.error
 import urllib.parse
@@ -342,6 +343,247 @@ def probe_stream(url: str, timeout: int = 5) -> bool:
             return 200 <= getattr(resp, "status", 200) < 400
     except Exception:
         return False
+
+
+def validate_hls_manifest(
+    body: str,
+    base_url: str,
+    now_utc: dt.datetime | None = None,
+) -> tuple[bool, bool, str]:
+    """Validate that an HLS manifest represents an active live stream (not VOD/looping)."""
+    text = body.lstrip("\ufeff")
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if not lines or not lines[0].upper().startswith("#EXTM3U"):
+        return False, False, "not an EXTM3U manifest"
+
+    upper_text = text.upper()
+    if "#EXT-X-ENDLIST" in upper_text:
+        return False, False, "static VOD manifest (EXT-X-ENDLIST)"
+    if "/material/" in text.lower():
+        return False, False, "looping material promo stream"
+
+    pdt_match = re.search(
+        r"#EXT-X-PROGRAM-DATE-TIME:\s*(\d{4}-\d{2}-\d{2})",
+        text,
+        re.IGNORECASE,
+    )
+    if pdt_match:
+        try:
+            manifest_date = dt.date.fromisoformat(pdt_match.group(1))
+            ref_date = (now_utc or dt.datetime.now(dt.timezone.utc)).date()
+            if ref_date - manifest_date > dt.timedelta(days=2):
+                return False, False, f"stale manifest date {pdt_match.group(1)}"
+        except ValueError:
+            pass
+
+    has_media = any(ln.upper().startswith("#EXTINF:") for ln in lines)
+    has_master = any(ln.upper().startswith("#EXT-X-STREAM-INF:") for ln in lines)
+    if not (has_media or has_master):
+        return False, False, "no EXTINF or EXT-X-STREAM-INF entries"
+
+    uses_https = base_url.strip().lower().startswith("https://")
+    if has_master:
+        expect_variant = False
+        for ln in lines:
+            if ln.upper().startswith("#EXT-X-STREAM-INF:"):
+                expect_variant = True
+            elif expect_variant and not ln.startswith("#"):
+                variant_url = urllib.parse.urljoin(base_url, ln)
+                if variant_url.lower().startswith("https://"):
+                    uses_https = True
+                expect_variant = False
+
+    return True, uses_https, "ok"
+
+
+def _extract_first_hls_target(lines: list[str], base_url: str, after_tag: str | None = None) -> str | None:
+    waiting = after_tag is None
+    for ln in lines:
+        if after_tag and ln.upper().startswith(after_tag):
+            waiting = True
+            continue
+        if waiting and not ln.startswith("#"):
+            return urllib.parse.urljoin(base_url, ln)
+    return None
+
+
+def _fetch_url_head(
+    url: str,
+    timeout: int,
+    max_bytes: int = 32768,
+    use_range: bool = False,
+) -> tuple[int, str, str, bytes]:
+    headers = {"User-Agent": DEFAULT_USER_AGENT}
+    if use_range:
+        headers["Range"] = "bytes=0-1023"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        final_url = str(resp.geturl())
+        if _is_blocked_stream_url(final_url):
+            return 403, final_url, "", b""
+        status = int(getattr(resp, "status", 200))
+        ctype = str(resp.headers.get("Content-Type", "")).lower()
+        data = resp.read(max_bytes)
+        return status, final_url, ctype, data
+
+
+def probe_ipv4_stream(url: str, timeout: int = 4) -> tuple[bool, bool, float]:
+    """Probe an IPv4 stream URL, checking HLS liveness and first media segment."""
+    start = time.monotonic()
+    lower = url.strip().lower()
+    if not (lower.startswith("http://") or lower.startswith("https://")):
+        return False, False, 0.0
+
+    try:
+        status, final_url, ctype, data = _fetch_url_head(url, timeout=timeout)
+        latency_ms = (time.monotonic() - start) * 1000.0
+        if status not in (200, 206):
+            return False, False, latency_ms
+
+        decoded = data.decode("utf-8", errors="replace").lstrip("\ufeff")
+        looks_like_hls = (
+            decoded.upper().startswith("#EXTM3U")
+            or ".m3u8" in final_url.lower()
+            or "mpegurl" in ctype
+        )
+        if looks_like_hls:
+            valid, uses_https, _ = validate_hls_manifest(decoded, final_url)
+            if not valid:
+                return False, uses_https, latency_ms
+
+            lines = [ln.strip() for ln in decoded.splitlines() if ln.strip()]
+            media_url = final_url
+            media_lines = lines
+            if any(ln.upper().startswith("#EXT-X-STREAM-INF:") for ln in lines):
+                variant_url = _extract_first_hls_target(lines, final_url, after_tag="#EXT-X-STREAM-INF:")
+                if not variant_url or _is_blocked_stream_url(variant_url):
+                    return False, uses_https, latency_ms
+                v_status, v_final, _, v_data = _fetch_url_head(variant_url, timeout=min(timeout, 4))
+                if v_status not in (200, 206):
+                    return False, uses_https, latency_ms
+                v_text = v_data.decode("utf-8", errors="replace").lstrip("\ufeff")
+                v_valid, v_https, _ = validate_hls_manifest(v_text, v_final)
+                if not v_valid:
+                    return False, uses_https or v_https, latency_ms
+                uses_https = uses_https or v_https
+                media_url = v_final
+                media_lines = [ln.strip() for ln in v_text.splitlines() if ln.strip()]
+
+            seg_url = _extract_first_hls_target(media_lines, media_url)
+            if not seg_url or _is_blocked_stream_url(seg_url):
+                return False, uses_https, latency_ms
+            seg_status, _, _, seg_data = _fetch_url_head(
+                seg_url,
+                timeout=min(timeout, 3),
+                max_bytes=1024,
+                use_range=True,
+            )
+            return (seg_status in (200, 206) and len(seg_data) > 0), uses_https, latency_ms
+
+        if (
+            ctype.startswith("video/")
+            or ctype.startswith("audio/")
+            or ctype.startswith("application/octet-stream")
+        ) and len(data) >= 512:
+            return True, final_url.lower().startswith("https://"), latency_ms
+
+        return False, False, latency_ms
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return False, False, (time.monotonic() - start) * 1000.0
+
+
+def _read_previous_m3u_urls(m3u_path: Path) -> dict[str, str]:
+    """Read first stream URL per channel from an existing M3U playlist."""
+    if not m3u_path.exists():
+        return {}
+    try:
+        entries = parse_playlist(m3u_path.read_text(encoding="utf-8"))
+    except OSError:
+        return {}
+    result: dict[str, str] = {}
+    for display_name, _, stream_url in entries:
+        if display_name and display_name not in result:
+            result[display_name] = stream_url
+    return result
+
+
+def verify_ipv4_buckets(
+    matcher: ChannelMatcher,
+    buckets: dict[str, dict[str, list[str]]],
+    max_candidates_per_channel: int = 16,
+    timeout: int = 4,
+    previous_urls: dict[str, str] | None = None,
+) -> tuple[dict[str, dict[str, list[str]]], set[str]]:
+    """Probe IPv4 stream candidates concurrently and prefer fast, live, plain-HTTP streams."""
+    candidates_by_ch: dict[str, list[str]] = {}
+    unique_urls: list[str] = []
+    seen_unique: set[str] = set()
+
+    for ch in matcher.ordered_channels:
+        raw_v4 = buckets.get(ch.name, {}).get("ipv4", [])
+        if not raw_v4:
+            continue
+        ordered = sorted(raw_v4, key=lambda u: _stream_priority_key(u, "ipv4"))
+        prev_u = previous_urls.get(ch.name) if previous_urls else None
+        if prev_u and prev_u in ordered:
+            ordered = [prev_u] + [u for u in ordered if u != prev_u]
+        cands = ordered[:max_candidates_per_channel]
+        candidates_by_ch[ch.name] = cands
+        for u in cands:
+            if u not in seen_unique:
+                seen_unique.add(u)
+                unique_urls.append(u)
+
+    probe_results: dict[str, tuple[bool, bool, float]] = {}
+    if unique_urls:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
+            future_map = {pool.submit(probe_ipv4_stream, u, timeout): u for u in unique_urls}
+            for fut in concurrent.futures.as_completed(future_map):
+                u = future_map[fut]
+                try:
+                    probe_results[u] = fut.result()
+                except Exception:
+                    probe_results[u] = (False, False, float(timeout * 1000))
+
+    updated: dict[str, dict[str, list[str]]] = {}
+    for ch_name, ch_bucket in buckets.items():
+        updated[ch_name] = {
+            "ipv4": list(ch_bucket.get("ipv4", [])),
+            "ipv6": list(ch_bucket.get("ipv6", [])),
+        }
+
+    verified_channels: set[str] = set()
+    for ch_name, cands in candidates_by_ch.items():
+        tier0: list[str] = []
+        tier1: list[tuple[float, str]] = []
+        tier2: list[tuple[float, str]] = []
+        for u in cands:
+            ok, uses_https, latency = probe_results.get(u, (False, False, 9999.0))
+            if not ok:
+                continue
+            if not uses_https and latency <= 2000.0:
+                tier0.append(u)
+            elif not uses_https:
+                tier1.append((latency, u))
+            else:
+                tier2.append((latency, u))
+
+        tier1.sort(key=lambda item: item[0])
+        tier2.sort(key=lambda item: item[0])
+        verified = tier0 + [u for _, u in tier1] + [u for _, u in tier2]
+        if verified:
+            updated[ch_name]["ipv4"] = verified
+            verified_channels.add(ch_name)
+        else:
+            updated[ch_name]["ipv4"] = cands
+
+    LOGGER.info(
+        "Live-verified IPv4 streams for %d/%d matched channels (%d unique URLs probed).",
+        len(verified_channels),
+        len(candidates_by_ch),
+        len(unique_urls),
+    )
+    return updated, verified_channels
 
 
 def compute_content_hash(playlist_files: dict[str, str]) -> str:
@@ -789,6 +1031,7 @@ def run_sync(
     output_dir: Path,
     force: bool = False,
     check_streams: bool = False,
+    check_ipv4: bool = False,
     github_output_path: Path | None = None,
 ) -> tuple[bool, int]:
     """Execute one full sync cycle. Returns (changed, exit_code)."""
@@ -804,6 +1047,15 @@ def run_sync(
         timeout=timeout,
         check_streams=check_streams,
     )
+
+    verified_ipv4_channels: set[str] = set()
+    if check_ipv4:
+        prev_ipv4 = _read_previous_m3u_urls(output_dir / "ipv4.m3u")
+        buckets, verified_ipv4_channels = verify_ipv4_buckets(
+            matcher=matcher,
+            buckets=buckets,
+            previous_urls=prev_ipv4,
+        )
 
     build = build_playlists(
         matcher=matcher,
@@ -850,6 +1102,7 @@ def run_sync(
         "total_streams": build.total_streams,
         "ipv4_streams": build.ipv4_streams,
         "ipv6_streams": build.ipv6_streams,
+        "ipv4_verified_channels": len(verified_ipv4_channels),
         "channels": build.channel_details,
         "sources": [
             {
@@ -917,7 +1170,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--check-streams",
         action="store_true",
-        help="Probe HTTP(S) stream URLs (not recommended on overseas GitHub runners)",
+        help="Probe all HTTP(S) stream URLs (not recommended for IPv6 on overseas runners)",
+    )
+    parser.add_argument(
+        "--check-ipv4",
+        action="store_true",
+        help="Live-probe IPv4 HLS manifests and segments to filter dead or looping streams",
     )
     parser.add_argument(
         "--github-output",
@@ -939,6 +1197,7 @@ def main(argv: list[str] | None = None) -> int:
         output_dir=args.output_dir,
         force=args.force,
         check_streams=args.check_streams,
+        check_ipv4=args.check_ipv4,
         github_output_path=args.github_output,
     )
     return exit_code
