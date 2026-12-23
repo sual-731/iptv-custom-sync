@@ -1,6 +1,6 @@
 {
-  "updated_at_beijing": "2026-12-23 02:41:47 (UTC+8)",
-  "content_hash": "ce94da87e80e58dbdb97a7ba3edd63485bfca4bf248d890b663ab109ddbf68a7",
+  "updated_at_beijing": "2026-12-23 11:24:40 (UTC+8)",
+  "content_hash": "f6212094f7622be5b363fa5a67fad9e5bb5a7a8cf0bfb4113197f5a28cfdba94",
   "configured_channel_count": 27,
   "matched_channel_count": 27,
   "missing_channels": [],
@@ -227,30 +227,39 @@
   ],
   "sources": [
     {
+      "name": "Guovin IPv4",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u",
+      "ip_version": "ipv4",
+      "ok": true,
+      "raw_entries": 473,
+      "matched_entries": 123,
+      "error": ""
+    },
+    {
+      "name": "CCSH IPTV Lite",
+      "url": "https://raw.githubusercontent.com/CCSH/IPTV/main/live_lite.m3u",
+      "ip_version": "ipv4",
+      "ok": true,
+      "raw_entries": 2715,
+      "matched_entries": 458,
+      "error": ""
+    },
+    {
       "name": "zbds IPv4",
       "url": "https://live.zbds.top/tv/iptv4.m3u",
       "ip_version": "ipv4",
       "ok": true,
-      "raw_entries": 290,
-      "matched_entries": 13,
+      "raw_entries": 325,
+      "matched_entries": 7,
       "error": ""
     },
     {
-      "name": "BigBigGrandG Gather",
-      "url": "https://raw.githubusercontent.com/BigBigGrandG/IPTV-URL/release/Gather.m3u",
-      "ip_version": "auto",
+      "name": "suxuang myIPTV IPv4",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u",
+      "ip_version": "ipv4",
       "ok": true,
-      "raw_entries": 1955,
-      "matched_entries": 29,
-      "error": ""
-    },
-    {
-      "name": "suxuang myIPTV Dual",
-      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv6.m3u",
-      "ip_version": "auto",
-      "ok": true,
-      "raw_entries": 862,
-      "matched_entries": 80,
+      "raw_entries": 1190,
+      "matched_entries": 119,
       "error": ""
     },
     {
@@ -263,30 +272,21 @@
       "error": ""
     },
     {
-      "name": "suxuang myIPTV IPv4",
-      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u",
-      "ip_version": "ipv4",
+      "name": "suxuang myIPTV Dual",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv6.m3u",
+      "ip_version": "auto",
       "ok": true,
-      "raw_entries": 1190,
-      "matched_entries": 120,
+      "raw_entries": 862,
+      "matched_entries": 79,
       "error": ""
     },
     {
-      "name": "Guovin IPv4 Fallback",
-      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u",
-      "ip_version": "ipv4",
+      "name": "BigBigGrandG Gather",
+      "url": "https://raw.githubusercontent.com/BigBigGrandG/IPTV-URL/release/Gather.m3u",
+      "ip_version": "auto",
       "ok": true,
-      "raw_entries": 473,
-      "matched_entries": 115,
-      "error": ""
-    },
-    {
-      "name": "Guovin IPv6 Fallback",
-      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv6/result.m3u",
-      "ip_version": "ipv6",
-      "ok": true,
-      "raw_entries": 1267,
-      "matched_entries": 67,
+      "raw_entries": 1955,
+      "matched_entries": 29,
       "error": ""
     }
   ]
