@@ -1,6 +1,6 @@
 {
-  "updated_at_beijing": "2026-12-23 18:55:50 (UTC+8)",
-  "content_hash": "a706b2cda2dadfd70e1847eee2ce1fa3f34d4d69da03d4a0b71e03dabfb02152",
+  "updated_at_beijing": "2026-12-24 06:31:36 (UTC+8)",
+  "content_hash": "6cd667be99b4621319bf1b97ff05373a8d90b76d8dbd35e13f0f896ce223b83f",
   "configured_channel_count": 27,
   "matched_channel_count": 27,
   "missing_channels": [],
@@ -241,8 +241,8 @@
       "url": "https://live.zbds.top/tv/iptv4.m3u",
       "ip_version": "ipv4",
       "ok": true,
-      "raw_entries": 297,
-      "matched_entries": 8,
+      "raw_entries": 279,
+      "matched_entries": 7,
       "error": ""
     },
     {
@@ -251,7 +251,7 @@
       "ip_version": "ipv4",
       "ok": true,
       "raw_entries": 2715,
-      "matched_entries": 533,
+      "matched_entries": 534,
       "error": ""
     },
     {
