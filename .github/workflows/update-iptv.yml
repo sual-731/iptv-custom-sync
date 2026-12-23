@@ -43,7 +43,7 @@ jobs:
 
       - name: Sync and filter IPTV playlists
         id: sync
-        run: python scripts/sync_iptv.py --check-ipv4 --github-output "$GITHUB_OUTPUT"
+        run: python scripts/sync_iptv.py --github-output "$GITHUB_OUTPUT"
 
       - name: Commit updated playlists
         run: |
