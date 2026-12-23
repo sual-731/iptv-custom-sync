@@ -5,20 +5,20 @@
   "logo_base_url": "https://live.fanmingming.com/tv/{name}.png",
   "sources": [
     {
-      "name": "Guovin IPv4",
-      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u",
-      "ip_version": "ipv4",
-      "enabled": true
-    },
-    {
-      "name": "CCSH IPTV Lite",
-      "url": "https://raw.githubusercontent.com/CCSH/IPTV/main/live_lite.m3u",
+      "name": "YueChan GNTV",
+      "url": "https://raw.githubusercontent.com/YueChan/Live/refs/heads/main/GNTV.m3u",
       "ip_version": "ipv4",
       "enabled": true
     },
     {
       "name": "zbds IPv4",
       "url": "https://live.zbds.top/tv/iptv4.m3u",
+      "ip_version": "ipv4",
+      "enabled": true
+    },
+    {
+      "name": "CCSH IPTV Lite",
+      "url": "https://raw.githubusercontent.com/CCSH/IPTV/main/live_lite.m3u",
       "ip_version": "ipv4",
       "enabled": true
     },
@@ -35,15 +35,9 @@
       "enabled": true
     },
     {
-      "name": "suxuang myIPTV Dual",
+      "name": "suxuang myIPTV IPv6",
       "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv6.m3u",
-      "ip_version": "auto",
-      "enabled": true
-    },
-    {
-      "name": "BigBigGrandG Gather",
-      "url": "https://raw.githubusercontent.com/BigBigGrandG/IPTV-URL/release/Gather.m3u",
-      "ip_version": "auto",
+      "ip_version": "ipv6",
       "enabled": true
     }
   ]
