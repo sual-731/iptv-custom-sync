@@ -1,6 +1,6 @@
 {
-  "updated_at_beijing": "2026-12-23 12:37:45 (UTC+8)",
-  "content_hash": "83c2812423da07e14e5d40e3a40edbb8f9ce92f4b246d917cc65c9e780106165",
+  "updated_at_beijing": "2026-12-23 18:53:35 (UTC+8)",
+  "content_hash": "d0a9d10354a4847d868ae4e0d9df6275116de8059d792b973c52ae3b325a884d",
   "configured_channel_count": 27,
   "matched_channel_count": 27,
   "missing_channels": [],
@@ -228,12 +228,21 @@
   ],
   "sources": [
     {
-      "name": "Guovin IPv4",
-      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u",
+      "name": "YueChan GNTV",
+      "url": "https://raw.githubusercontent.com/YueChan/Live/refs/heads/main/GNTV.m3u",
       "ip_version": "ipv4",
       "ok": true,
-      "raw_entries": 473,
-      "matched_entries": 123,
+      "raw_entries": 160,
+      "matched_entries": 23,
+      "error": ""
+    },
+    {
+      "name": "zbds IPv4",
+      "url": "https://live.zbds.top/tv/iptv4.m3u",
+      "ip_version": "ipv4",
+      "ok": true,
+      "raw_entries": 319,
+      "matched_entries": 10,
       "error": ""
     },
     {
@@ -242,16 +251,7 @@
       "ip_version": "ipv4",
       "ok": true,
       "raw_entries": 2715,
-      "matched_entries": 458,
-      "error": ""
-    },
-    {
-      "name": "zbds IPv4",
-      "url": "https://live.zbds.top/tv/iptv4.m3u",
-      "ip_version": "ipv4",
-      "ok": true,
-      "raw_entries": 321,
-      "matched_entries": 6,
+      "matched_entries": 533,
       "error": ""
     },
     {
@@ -260,7 +260,7 @@
       "ip_version": "ipv4",
       "ok": true,
       "raw_entries": 1190,
-      "matched_entries": 119,
+      "matched_entries": 121,
       "error": ""
     },
     {
@@ -273,21 +273,12 @@
       "error": ""
     },
     {
-      "name": "suxuang myIPTV Dual",
+      "name": "suxuang myIPTV IPv6",
       "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv6.m3u",
-      "ip_version": "auto",
+      "ip_version": "ipv6",
       "ok": true,
       "raw_entries": 862,
-      "matched_entries": 79,
-      "error": ""
-    },
-    {
-      "name": "BigBigGrandG Gather",
-      "url": "https://raw.githubusercontent.com/BigBigGrandG/IPTV-URL/release/Gather.m3u",
-      "ip_version": "auto",
-      "ok": true,
-      "raw_entries": 1955,
-      "matched_entries": 29,
+      "matched_entries": 80,
       "error": ""
     }
   ]
