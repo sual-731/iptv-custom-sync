@@ -196,21 +196,34 @@ http://ivi.bupt.edu.cn/hls/cctv2hd.m3u8
 rtp://239.3.1.129:8008
 #EXTINF:-1,CCTV4
 http://239.3.1.130:8008/live.m3u8
+#EXTINF:-1,CCTV13
+http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8
+#EXTINF:-1,东方卫视
+https://bp-resource-dfl.bestv.cn/148/3/video.m3u8
+#EXTINF:-1,浙江卫视
+https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8
 #EXTINF:-1,CCTV5
-http://[2409:8087:1e03:21::2]:6060/live/cctv5.m3u8
+http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-5-HQ/G_CCTV-5-HQ.m3u8
 """
         entries = sync_iptv.parse_playlist(sample)
         self.assertEqual(
             entries,
-            [("CCTV5", "", "http://[2409:8087:1e03:21::2]:6060/live/cctv5.m3u8")],
+            [
+                ("浙江卫视", "", "https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8"),
+                (
+                    "CCTV5",
+                    "",
+                    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-5-HQ/G_CCTV-5-HQ.m3u8",
+                ),
+            ],
         )
 
-    def test_stream_priority_prefers_http_and_ipv6_literals(self) -> None:
+    def test_stream_priority_prefers_source_order_for_ipv4_and_literals_for_ipv6(self) -> None:
         matcher = sync_iptv.ChannelMatcher.from_file(REPO_ROOT / "config" / "channels.json")
         buckets = {
             "CCTV1": {
                 "ipv4": [
-                    "https://example.com/cctv1.m3u8",
+                    "https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8",
                     "http://112.27.235.94:8000/hls/1/index.m3u8",
                 ],
                 "ipv6": [
@@ -226,10 +239,10 @@ http://[2409:8087:1e03:21::2]:6060/live/cctv5.m3u8
             max_streams_per_channel=1,
         )
         self.assertIn(
-            "http://112.27.235.94:8000/hls/1/index.m3u8",
+            "https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8",
             result.playlist_files["ipv4.m3u"],
         )
-        self.assertNotIn("https://example.com/cctv1.m3u8", result.playlist_files["ipv4.m3u"])
+        self.assertNotIn("http://112.27.235.94:8000/hls/1/index.m3u8", result.playlist_files["ipv4.m3u"])
         self.assertIn(
             "http://[2409:8087:1e03:21::2]:6060/cms001/index.m3u8",
             result.playlist_files["ipv6.m3u"],
