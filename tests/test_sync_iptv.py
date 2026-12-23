@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import sys
 import tempfile
@@ -360,6 +361,57 @@ http://10.0.0.1/cctv1.m3u8
                 "http://10.0.0.1/cctv1.m3u8",
                 (output_dir / "ipv4.m3u").read_text(encoding="utf-8"),
             )
+
+
+class TestHlsValidation(unittest.TestCase):
+    """Verify HLS live manifest checks reject VOD, stale, and looping clips."""
+
+    def test_validate_hls_manifest_cases(self) -> None:
+        now = dt.datetime(2026, 12, 23, 0, 0, tzinfo=dt.timezone.utc)
+
+        live_m3u8 = """#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:10
+#EXTINF:10.0,
+segment_1.ts
+"""
+        self.assertEqual(
+            sync_iptv.validate_hls_manifest(live_m3u8, "http://1.2.3.4/live.m3u8", now),
+            (True, False, "ok"),
+        )
+
+        not_available = "the content is not available in your area"
+        ok, _, _ = sync_iptv.validate_hls_manifest(not_available, "http://1.2.3.4/live.m3u8", now)
+        self.assertFalse(ok)
+
+        vod_m3u8 = live_m3u8 + "#EXT-X-ENDLIST\n"
+        ok, _, _ = sync_iptv.validate_hls_manifest(vod_m3u8, "http://1.2.3.4/vod.m3u8", now)
+        self.assertFalse(ok)
+
+        bestv_loop = """#EXTM3U
+#EXT-X-VERSION:7
+#EXTINF:3.0,
+/material/8e9fd77c/2026/0302/video/00008.ts
+"""
+        ok, _, _ = sync_iptv.validate_hls_manifest(bestv_loop, "http://bp.bestv.cn/video.m3u8", now)
+        self.assertFalse(ok)
+
+        stale_2023 = """#EXTM3U
+#EXT-X-PROGRAM-DATE-TIME:2023-01-19T10:42:28+0800
+#EXTINF:8.0,
+1080p/0/seg.ts
+"""
+        ok, _, _ = sync_iptv.validate_hls_manifest(stale_2023, "http://ali.cztv.com/1080p.m3u8", now)
+        self.assertFalse(ok)
+
+        master_https = """#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=5000000
+https://168.sryze.cc/163189/cctv1
+"""
+        self.assertEqual(
+            sync_iptv.validate_hls_manifest(master_https, "http://cdn5.163189.xyz/cctv1", now),
+            (True, True, "ok"),
+        )
 
 
 if __name__ == "__main__":
