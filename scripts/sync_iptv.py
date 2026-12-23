@@ -217,10 +217,13 @@ def _parse_host_ip(url: str) -> tuple[str, ipaddress.IPv4Address | ipaddress.IPv
         return host, None
 
 
+BLOCKED_HOSTS = frozenset({"bp-resource-dfl.bestv.cn", "ali-m-l.cztv.com"})
+
+
 def _is_blocked_stream_url(url: str) -> bool:
-    """Reject campus-only (*.edu.cn) and non-routable multicast/loopback/link-local streams."""
+    """Reject campus-only (*.edu.cn), known looping hosts, and non-routable IPs."""
     host, ip_obj = _parse_host_ip(url)
-    if host and (host == "edu.cn" or host.endswith(".edu.cn")):
+    if host and (host == "edu.cn" or host.endswith(".edu.cn") or host in BLOCKED_HOSTS):
         return True
     if ip_obj is not None and (
         ip_obj.is_multicast or ip_obj.is_loopback or ip_obj.is_link_local
@@ -618,10 +621,7 @@ def build_playlists(
     for group_name, channels in matcher.groups:
         for ch in channels:
             ch_bucket = buckets.get(ch.name, {})
-            v4_urls = sorted(
-                ch_bucket.get("ipv4", []),
-                key=lambda u: _stream_priority_key(u, "ipv4"),
-            )[:max_streams_per_channel]
+            v4_urls = ch_bucket.get("ipv4", [])[:max_streams_per_channel]
             v6_urls = sorted(
                 ch_bucket.get("ipv6", []),
                 key=lambda u: _stream_priority_key(u, "ipv6"),
