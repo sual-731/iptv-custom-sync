@@ -110,6 +110,20 @@
             "中央15台",
             "央视十五套"
           ]
+        },
+        {
+          "name": "CCTV17",
+          "tvg_name": "CCTV17",
+          "logo": "https://live.fanmingming.com/tv/CCTV17.png",
+          "aliases": [
+            "CCTV17",
+            "CCTV-17",
+            "CCTV17农业农村",
+            "CCTV-17农业农村",
+            "中央17台",
+            "央视十七套",
+            "央视农业农村"
+          ]
         }
       ]
     },
