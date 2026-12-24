@@ -17,7 +17,7 @@ import sync_iptv  # noqa: E402
 
 
 class TestChannelMatching(unittest.TestCase):
-    """Verify exact 27-channel whitelist matching and strict exclusions."""
+    """Verify exact 28-channel whitelist matching and strict exclusions."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -34,6 +34,7 @@ class TestChannelMatching(unittest.TestCase):
             "CCTV6",
             "CCTV13",
             "CCTV15",
+            "CCTV17",
             "北京卫视",
             "东方卫视",
             "东南卫视",
@@ -55,7 +56,7 @@ class TestChannelMatching(unittest.TestCase):
             "黑龙江卫视",
         ]
         self.assertEqual(names, expected)
-        self.assertEqual(len(names), 27)
+        self.assertEqual(len(names), 28)
 
     def test_all_whitelisted_aliases_match(self) -> None:
         cases = [
@@ -70,6 +71,7 @@ class TestChannelMatching(unittest.TestCase):
             ("CCTV13 新闻频道", "CCTV13"),
             ("央视新闻", "CCTV13"),
             ("CCTV-15 音乐", "CCTV15"),
+            ("CCTV-17 农业农村", "CCTV17"),
             ("BTV北京卫视 HD", "北京卫视"),
             ("上海东方卫视", "东方卫视"),
             ("福建东南卫视", "东南卫视"),
@@ -112,7 +114,6 @@ class TestChannelMatching(unittest.TestCase):
             "CCTV-8",
             "CCTV-10",
             "CCTV-14",
-            "CCTV-17",
             "河南卫视",
             "安徽卫视",
             "江苏卫视",
