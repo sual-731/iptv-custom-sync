@@ -1,12 +1,12 @@
 {
-  "updated_at_beijing": "2026-12-24 06:31:36 (UTC+8)",
-  "content_hash": "6cd667be99b4621319bf1b97ff05373a8d90b76d8dbd35e13f0f896ce223b83f",
-  "configured_channel_count": 27,
-  "matched_channel_count": 27,
+  "updated_at_beijing": "2026-12-24 11:16:38 (UTC+8)",
+  "content_hash": "1ef5ea01558fb9bc24416c912715abae4a4138c0d1bc338ff17137f838a1fd77",
+  "configured_channel_count": 28,
+  "matched_channel_count": 28,
   "missing_channels": [],
-  "total_streams": 54,
-  "ipv4_streams": 27,
-  "ipv6_streams": 27,
+  "total_streams": 56,
+  "ipv4_streams": 28,
+  "ipv6_streams": 28,
   "ipv4_verified_channels": 0,
   "channels": [
     {
@@ -68,6 +68,14 @@
     {
       "group": "央视频道",
       "name": "CCTV15",
+      "ipv4_count": 1,
+      "ipv6_count": 1,
+      "total_count": 2,
+      "present": true
+    },
+    {
+      "group": "央视频道",
+      "name": "CCTV17",
       "ipv4_count": 1,
       "ipv6_count": 1,
       "total_count": 2,
@@ -233,7 +241,7 @@
       "ip_version": "ipv4",
       "ok": true,
       "raw_entries": 158,
-      "matched_entries": 22,
+      "matched_entries": 24,
       "error": ""
     },
     {
@@ -242,7 +250,7 @@
       "ip_version": "ipv4",
       "ok": true,
       "raw_entries": 279,
-      "matched_entries": 7,
+      "matched_entries": 8,
       "error": ""
     },
     {
@@ -250,8 +258,8 @@
       "url": "https://raw.githubusercontent.com/CCSH/IPTV/main/live_lite.m3u",
       "ip_version": "ipv4",
       "ok": true,
-      "raw_entries": 2715,
-      "matched_entries": 534,
+      "raw_entries": 2704,
+      "matched_entries": 553,
       "error": ""
     },
     {
@@ -260,7 +268,7 @@
       "ip_version": "ipv4",
       "ok": true,
       "raw_entries": 1177,
-      "matched_entries": 119,
+      "matched_entries": 123,
       "error": ""
     },
     {
@@ -269,7 +277,7 @@
       "ip_version": "ipv6",
       "ok": true,
       "raw_entries": 74,
-      "matched_entries": 28,
+      "matched_entries": 29,
       "error": ""
     },
     {
@@ -278,7 +286,7 @@
       "ip_version": "ipv6",
       "ok": true,
       "raw_entries": 852,
-      "matched_entries": 79,
+      "matched_entries": 82,
       "error": ""
     }
   ]
