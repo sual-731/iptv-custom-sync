@@ -201,6 +201,8 @@ http://239.3.1.130:8008/live.m3u8
 http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8
 #EXTINF:-1,东方卫视
 https://bp-resource-dfl.bestv.cn/148/3/video.m3u8
+#EXTINF:-1,广东卫视
+https://txmov2.a.kwimgs.com/upic/2023/01/26/09/sample.mp4
 #EXTINF:-1,浙江卫视
 https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8
 #EXTINF:-1,CCTV5
@@ -375,6 +377,65 @@ http://10.0.0.1/cctv1.m3u8
                 "http://10.0.0.1/cctv1.m3u8",
                 (output_dir / "ipv4.m3u").read_text(encoding="utf-8"),
             )
+
+    def test_partial_outage_does_not_overwrite_healthy_playlists(self) -> None:
+        primary_url = "https://mock.local/primary.m3u"
+        fallback_url = "https://mock.local/fallback.m3u"
+        primary_m3u = """#EXTM3U
+#EXTINF:-1,CCTV1
+http://10.0.0.1/cctv1.m3u8
+"""
+        fallback_m3u = """#EXTM3U
+#EXTINF:-1,湖南卫视
+http://10.0.0.2/hunan.m3u8
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            config_dir, output_dir = self._prepare_temp_workspace(Path(tmp))
+            sources_payload = {
+                "timeout_seconds": 5,
+                "max_streams_per_channel": 1,
+                "epg_url": "https://live.fanmingming.com/e.xml",
+                "sources": [
+                    {
+                        "name": "Primary",
+                        "url": primary_url,
+                        "ip_version": "ipv4",
+                        "enabled": True,
+                    },
+                    {
+                        "name": "Fallback",
+                        "url": fallback_url,
+                        "ip_version": "ipv4",
+                        "enabled": True,
+                    },
+                ],
+            }
+            (config_dir / "sources.json").write_text(
+                json.dumps(sources_payload, ensure_ascii=False),
+                encoding="utf-8",
+            )
+
+            def _healthy_fetch(url: str, timeout: int = 5) -> str:
+                return primary_m3u if url == primary_url else fallback_m3u
+
+            with mock.patch.object(sync_iptv, "fetch_text", side_effect=_healthy_fetch):
+                changed1, code1 = sync_iptv.run_sync(config_dir, output_dir)
+            self.assertTrue(changed1)
+            self.assertEqual(code1, 0)
+            self.assertIn("CCTV1", (output_dir / "ipv4.m3u").read_text(encoding="utf-8"))
+
+            def _partial_outage_fetch(url: str, timeout: int = 5) -> str:
+                if url == primary_url:
+                    raise OSError("HTTP Error 503: Backend.max_conn reached")
+                return fallback_m3u
+
+            with mock.patch.object(sync_iptv, "fetch_text", side_effect=_partial_outage_fetch):
+                changed2, code2 = sync_iptv.run_sync(config_dir, output_dir)
+            self.assertFalse(changed2)
+            self.assertEqual(code2, 0)
+            v4_after = (output_dir / "ipv4.m3u").read_text(encoding="utf-8")
+            self.assertIn("CCTV1", v4_after)
+            self.assertIn("湖南卫视", v4_after)
 
 
 class TestHlsValidation(unittest.TestCase):
