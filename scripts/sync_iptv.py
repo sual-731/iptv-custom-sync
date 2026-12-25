@@ -217,7 +217,9 @@ def _parse_host_ip(url: str) -> tuple[str, ipaddress.IPv4Address | ipaddress.IPv
         return host, None
 
 
-BLOCKED_HOSTS = frozenset({"bp-resource-dfl.bestv.cn", "ali-m-l.cztv.com"})
+BLOCKED_HOSTS = frozenset(
+    {"bp-resource-dfl.bestv.cn", "ali-m-l.cztv.com", "live.264788.xyz"}
+)
 BLOCKED_VOD_EXTENSIONS = (".mp4", ".mkv", ".avi", ".mov")
 
 
@@ -326,29 +328,66 @@ def load_sources(path: Path) -> tuple[int, int, str, list[SourceSpec]]:
     return timeout, max_per_channel, epg_url, sources
 
 
+_RAW_GITHUB_RE = re.compile(
+    r"^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/(?:refs/heads/)?([^/]+)/(.+)$"
+)
+
+
+def _expand_mirror_urls(url: str) -> list[str]:
+    """Return primary URL plus jsDelivr/GitHub raw mirrors when applicable."""
+    clean = url.strip()
+    urls = [clean]
+    match = _RAW_GITHUB_RE.match(clean)
+    if match:
+        owner, repo, branch, path = match.groups()
+        urls.extend(
+            [
+                f"https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}/{path}",
+                f"https://fastly.jsdelivr.net/gh/{owner}/{repo}@{branch}/{path}",
+                f"https://github.com/{owner}/{repo}/raw/{branch}/{path}",
+            ]
+        )
+    return urls
+
+
 def fetch_text(url: str, timeout: int, retries: int = 3) -> str:
-    """Download a playlist URL with retries and UTF-8/GB18030 decoding fallback."""
-    retry_delays = (2, 5)
+    """Download a playlist URL with retries, mirror failover, and encoding fallback."""
+    retry_delays = (2, 4)
     last_exc: Exception | None = None
     raw = b""
-    for attempt in range(max(1, retries)):
-        req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_USER_AGENT})
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                raw = resp.read()
+    candidates = _expand_mirror_urls(url)
+    downloaded = False
+
+    for idx, candidate_url in enumerate(candidates):
+        max_attempts = max(1, retries) if idx == 0 else 2
+        for attempt in range(max_attempts):
+            req = urllib.request.Request(
+                candidate_url,
+                headers={"User-Agent": DEFAULT_USER_AGENT},
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    raw = resp.read()
+                downloaded = True
+                if idx > 0:
+                    LOGGER.info("Fetched via mirror failover: %s", candidate_url)
+                break
+            except urllib.error.HTTPError as exc:
+                last_exc = exc
+                if exc.code not in (429, 500, 502, 503, 504) or attempt + 1 >= max_attempts:
+                    break
+            except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                last_exc = exc
+                if attempt + 1 >= max_attempts:
+                    break
+            time.sleep(retry_delays[min(attempt, len(retry_delays) - 1)])
+        if downloaded:
             break
-        except urllib.error.HTTPError as exc:
-            last_exc = exc
-            if exc.code not in (429, 500, 502, 503, 504) or attempt + 1 >= retries:
-                raise
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            last_exc = exc
-            if attempt + 1 >= retries:
-                raise
-        time.sleep(retry_delays[min(attempt, len(retry_delays) - 1)])
-    else:
+
+    if not downloaded:
         if last_exc is not None:
             raise last_exc
+        raise OSError(f"Failed to fetch {url}")
 
     for encoding in ("utf-8-sig", "utf-8", "gb18030"):
         try:
@@ -741,7 +780,7 @@ def collect_from_sources(
         for src in sources:
             fetched.append(ordered_results[src.name])
 
-    for src, text, err in fetched:
+    for src_idx, (src, text, err) in enumerate(fetched):
         if text is None:
             LOGGER.warning("Source failed [%s]: %s", src.name, err)
             source_results.append(
@@ -756,6 +795,11 @@ def collect_from_sources(
             continue
 
         entries = parse_playlist(text)
+        if src_idx > 0 and src.ip_version in ("ipv4", "auto"):
+            entries = sorted(
+                entries,
+                key=lambda item: 0 if item[2].strip().lower().startswith("http://") else 1,
+            )
         matched_count = 0
         for display_name, tvg_name, stream_url in entries:
             spec = matcher.match(display_name, tvg_name)
@@ -1102,14 +1146,15 @@ def run_sync(
         return False, 1
 
     failed_sources = [s for s in source_results if not s.ok]
+    primary_failed = bool(source_results and not source_results[0].ok)
     if not force and prev_status and failed_sources:
         prev_matched = int(prev_status.get("matched_channel_count", 0))
         prev_v4 = int(prev_status.get("ipv4_streams", 0))
         prev_v6 = int(prev_status.get("ipv6_streams", 0))
-        primary_failed = bool(source_results and not source_results[0].ok)
+        prev_primary_ok = bool(prev_status.get("primary_source_ok", prev_matched >= 20))
         severe_drop = (
-            len(build.matched_channels) < int(prev_matched * 0.8)
-            or (primary_failed and len(build.matched_channels) < prev_matched)
+            (primary_failed and prev_primary_ok)
+            or len(build.matched_channels) < int(prev_matched * 0.8)
             or (prev_v4 > 0 and build.ipv4_streams == 0)
             or (prev_v6 > 0 and build.ipv6_streams == 0)
         )
@@ -1155,6 +1200,7 @@ def run_sync(
         "ipv4_streams": build.ipv4_streams,
         "ipv6_streams": build.ipv6_streams,
         "ipv4_verified_channels": len(verified_ipv4_channels),
+        "primary_source_ok": not primary_failed,
         "channels": build.channel_details,
         "sources": [
             {
