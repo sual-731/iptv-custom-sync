@@ -203,6 +203,8 @@ http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8
 https://bp-resource-dfl.bestv.cn/148/3/video.m3u8
 #EXTINF:-1,广东卫视
 https://txmov2.a.kwimgs.com/upic/2023/01/26/09/sample.mp4
+#EXTINF:-1,CCTV17
+https://live.264788.xyz/channel/cctv17?livekey=abc
 #EXTINF:-1,浙江卫视
 https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8
 #EXTINF:-1,CCTV5
@@ -487,6 +489,85 @@ https://168.sryze.cc/163189/cctv1
             sync_iptv.validate_hls_manifest(master_https, "http://cdn5.163189.xyz/cctv1", now),
             (True, True, "ok"),
         )
+
+
+class TestMirrorFailoverAndPrimaryGuard(unittest.TestCase):
+    """Verify mirror URL expansion and primary-source outage protection."""
+
+    def test_expand_mirror_urls(self) -> None:
+        gntv = "https://raw.githubusercontent.com/YueChan/Live/refs/heads/main/GNTV.m3u"
+        self.assertEqual(
+            sync_iptv._expand_mirror_urls(gntv),
+            [
+                gntv,
+                "https://cdn.jsdelivr.net/gh/YueChan/Live@main/GNTV.m3u",
+                "https://fastly.jsdelivr.net/gh/YueChan/Live@main/GNTV.m3u",
+                "https://github.com/YueChan/Live/raw/main/GNTV.m3u",
+            ],
+        )
+        suxuang = "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"
+        self.assertEqual(
+            sync_iptv._expand_mirror_urls(suxuang),
+            [
+                suxuang,
+                "https://cdn.jsdelivr.net/gh/suxuang/myIPTV@main/ipv4.m3u",
+                "https://fastly.jsdelivr.net/gh/suxuang/myIPTV@main/ipv4.m3u",
+                "https://github.com/suxuang/myIPTV/raw/main/ipv4.m3u",
+            ],
+        )
+
+    def test_primary_failure_keeps_healthy_playlist_even_with_same_channel_count(self) -> None:
+        primary_url = "https://mock.local/primary.m3u"
+        fallback_url = "https://mock.local/fallback.m3u"
+        primary_m3u = "#EXTM3U\n#EXTINF:-1,CCTV1\nhttp://10.0.0.1/good_primary.m3u8\n"
+        fallback_m3u = "#EXTM3U\n#EXTINF:-1,CCTV1\nhttps://degraded.example.com/slow.m3u8\n"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            config_dir = tmp_path / "config"
+            output_dir = tmp_path / "output"
+            config_dir.mkdir(parents=True, exist_ok=True)
+            output_dir.mkdir(parents=True, exist_ok=True)
+            (config_dir / "channels.json").write_text(
+                (REPO_ROOT / "config" / "channels.json").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            (config_dir / "sources.json").write_text(
+                json.dumps(
+                    {
+                        "timeout_seconds": 5,
+                        "max_streams_per_channel": 1,
+                        "epg_url": "https://live.fanmingming.com/e.xml",
+                        "sources": [
+                            {"name": "Primary", "url": primary_url, "ip_version": "ipv4", "enabled": True},
+                            {"name": "Fallback", "url": fallback_url, "ip_version": "ipv4", "enabled": True},
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            def _healthy_fetch(url: str, timeout: int = 5) -> str:
+                return primary_m3u if url == primary_url else fallback_m3u
+
+            with mock.patch.object(sync_iptv, "fetch_text", side_effect=_healthy_fetch):
+                changed1, code1 = sync_iptv.run_sync(config_dir, output_dir)
+            self.assertTrue(changed1)
+            self.assertEqual(code1, 0)
+
+            def _primary_down_fetch(url: str, timeout: int = 5) -> str:
+                if url == primary_url:
+                    raise OSError("HTTP Error 503")
+                return fallback_m3u
+
+            with mock.patch.object(sync_iptv, "fetch_text", side_effect=_primary_down_fetch):
+                changed2, code2 = sync_iptv.run_sync(config_dir, output_dir)
+            self.assertFalse(changed2)
+            self.assertEqual(code2, 0)
+            v4_text = (output_dir / "ipv4.m3u").read_text(encoding="utf-8")
+            self.assertIn("http://10.0.0.1/good_primary.m3u8", v4_text)
+            self.assertNotIn("degraded.example.com", v4_text)
 
 
 if __name__ == "__main__":
