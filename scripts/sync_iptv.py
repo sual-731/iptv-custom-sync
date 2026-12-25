@@ -218,10 +218,17 @@ def _parse_host_ip(url: str) -> tuple[str, ipaddress.IPv4Address | ipaddress.IPv
 
 
 BLOCKED_HOSTS = frozenset({"bp-resource-dfl.bestv.cn", "ali-m-l.cztv.com"})
+BLOCKED_VOD_EXTENSIONS = (".mp4", ".mkv", ".avi", ".mov")
 
 
 def _is_blocked_stream_url(url: str) -> bool:
-    """Reject campus-only (*.edu.cn), known looping hosts, and non-routable IPs."""
+    """Reject campus-only (*.edu.cn), looping hosts, static VOD files, and bad IPs."""
+    try:
+        path_lower = urllib.parse.urlsplit(url.strip()).path.lower()
+    except ValueError:
+        path_lower = ""
+    if path_lower.endswith(BLOCKED_VOD_EXTENSIONS):
+        return True
     host, ip_obj = _parse_host_ip(url)
     if host and (host == "edu.cn" or host.endswith(".edu.cn") or host in BLOCKED_HOSTS):
         return True
@@ -319,11 +326,30 @@ def load_sources(path: Path) -> tuple[int, int, str, list[SourceSpec]]:
     return timeout, max_per_channel, epg_url, sources
 
 
-def fetch_text(url: str, timeout: int) -> str:
-    """Download a playlist URL with UTF-8/GB18030 decoding fallback."""
-    req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        raw = resp.read()
+def fetch_text(url: str, timeout: int, retries: int = 3) -> str:
+    """Download a playlist URL with retries and UTF-8/GB18030 decoding fallback."""
+    retry_delays = (2, 5)
+    last_exc: Exception | None = None
+    raw = b""
+    for attempt in range(max(1, retries)):
+        req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read()
+            break
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code not in (429, 500, 502, 503, 504) or attempt + 1 >= retries:
+                raise
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_exc = exc
+            if attempt + 1 >= retries:
+                raise
+        time.sleep(retry_delays[min(attempt, len(retry_delays) - 1)])
+    else:
+        if last_exc is not None:
+            raise last_exc
+
     for encoding in ("utf-8-sig", "utf-8", "gb18030"):
         try:
             return raw.decode(encoding)
@@ -705,7 +731,7 @@ def collect_from_sources(
             return src, None, str(exc)
 
     fetched: list[tuple[SourceSpec, str | None, str]] = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, max(1, len(sources)))) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(3, max(1, len(sources)))) as pool:
         futures = [pool.submit(_fetch_one, src) for src in sources]
         # Preserve source order when merging streams.
         ordered_results: dict[str, tuple[SourceSpec, str | None, str]] = {}
@@ -1074,6 +1100,32 @@ def run_sync(
         )
         _write_github_output(github_output_path, changed=False, total_streams=0)
         return False, 1
+
+    failed_sources = [s for s in source_results if not s.ok]
+    if not force and prev_status and failed_sources:
+        prev_matched = int(prev_status.get("matched_channel_count", 0))
+        prev_v4 = int(prev_status.get("ipv4_streams", 0))
+        prev_v6 = int(prev_status.get("ipv6_streams", 0))
+        primary_failed = bool(source_results and not source_results[0].ok)
+        severe_drop = (
+            len(build.matched_channels) < int(prev_matched * 0.8)
+            or (primary_failed and len(build.matched_channels) < prev_matched)
+            or (prev_v4 > 0 and build.ipv4_streams == 0)
+            or (prev_v6 > 0 and build.ipv6_streams == 0)
+        )
+        if severe_drop:
+            LOGGER.warning(
+                "Partial upstream outage (%d/%d sources failed; matched %d vs previous %d); "
+                "keeping existing healthy playlists.",
+                len(failed_sources),
+                len(source_results),
+                len(build.matched_channels),
+                prev_matched,
+            )
+            prev_total = int(prev_status.get("total_streams", 0))
+            print(f"changed=false total_streams={prev_total}")
+            _write_github_output(github_output_path, changed=False, total_streams=prev_total)
+            return False, 0
 
     prev_hash = str(prev_status.get("content_hash", "")) if prev_status else ""
     all_outputs_exist = all(
