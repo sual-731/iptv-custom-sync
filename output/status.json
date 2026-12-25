@@ -1,6 +1,6 @@
 {
-  "updated_at_beijing": "2026-12-25 20:20:58 (UTC+8)",
-  "content_hash": "6562fd258b08530274ca50fa9266de9b0180ae19b82951184f9aaf81fbe19fc6",
+  "updated_at_beijing": "2026-12-25 20:24:51 (UTC+8)",
+  "content_hash": "f0549c7a11739a77d163fdc14f45a0834ff9cce7e1675ab390f687de0424ed9f",
   "configured_channel_count": 28,
   "matched_channel_count": 28,
   "missing_channels": [],
@@ -8,6 +8,7 @@
   "ipv4_streams": 28,
   "ipv6_streams": 28,
   "ipv4_verified_channels": 0,
+  "primary_source_ok": true,
   "channels": [
     {
       "group": "央视频道",
@@ -249,8 +250,8 @@
       "url": "https://live.zbds.top/tv/iptv4.m3u",
       "ip_version": "ipv4",
       "ok": true,
-      "raw_entries": 271,
-      "matched_entries": 9,
+      "raw_entries": 253,
+      "matched_entries": 4,
       "error": ""
     },
     {
@@ -258,8 +259,8 @@
       "url": "https://raw.githubusercontent.com/CCSH/IPTV/main/live_lite.m3u",
       "ip_version": "ipv4",
       "ok": true,
-      "raw_entries": 2496,
-      "matched_entries": 551,
+      "raw_entries": 2468,
+      "matched_entries": 545,
       "error": ""
     },
     {
